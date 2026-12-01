@@ -133,6 +133,18 @@ message PayResponse {
   optional string amount_refunded = 18;
   // True only when the whole payment has been refunded. False while partially refunded.
   optional bool fully_refunded = 19;
+  // Set only when the payment has been voided, or a void has been requested. Absent otherwise.
+  //   REQUESTED: the void was accepted and is waiting for the acquirer to confirm it. `status` is
+  //              still SUCCESS, because the authorisation still stands until the acquirer confirms.
+  //   VOIDED:    the acquirer confirmed the void; the payer is not charged. `status` is CANCELLED.
+  // A voided payment, including one whose void is still REQUESTED, cannot be refunded.
+  optional VoidDetails void_details = 20;
+
+  message VoidDetails {
+    VoidPaymentResponse.VoidStatus status = 1;
+    // When the void was requested (REQUESTED) or when Kody recorded the acquirer's confirmation (VOIDED).
+    google.protobuf.Timestamp date_voided = 2;
+  }
 
   message PaymentData {
     google.protobuf.Timestamp date_paid = 1;
@@ -203,6 +215,8 @@ enum PaymentStatus {
   PENDING = 0;
   SUCCESS = 1;
   FAILED = 2;
+  // The payment did not go ahead: it was cancelled before completing, or it was voided after it
+  // succeeded and the acquirer confirmed the void (then PayResponse.void_details.status is VOIDED).
   CANCELLED = 3;
   DECLINED = 4;
   // Deprecated: refund state does not belong on the payment's status — the payment stays successful
@@ -285,11 +299,14 @@ message VoidPaymentResponse {
   optional SaleData sale_data = 4;
   google.protobuf.Timestamp date_voided = 5;
 
+  // Void answers REQUESTED on success: the void was accepted and sent to the acquirer, which confirms
+  // it asynchronously. Confirm the outcome with PaymentDetails (`void_details`). A void that cannot
+  // be accepted is answered with a gRPC error, not with FAILED.
   enum VoidStatus {
-    PENDING = 0;
-    REQUESTED = 1;
-    VOIDED = 2;
-    FAILED = 3;
+    PENDING = 0;   // Not returned at present.
+    REQUESTED = 1; // Accepted, waiting for the acquirer to confirm.
+    VOIDED = 2;    // The acquirer confirmed the void. Returned by PaymentDetails `void_details`.
+    FAILED = 3;    // Not returned at present.
   }
 
   message SaleData {
