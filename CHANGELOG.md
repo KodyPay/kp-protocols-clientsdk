@@ -2,6 +2,14 @@
 
 All notable changes to this repository will be documented in this file.
 
+## 2026-12-01
+
+### Added
+- `pay/v1/pay.proto`: `PayResponse.void_details` (`optional VoidDetails`, field 20) tells a `PaymentDetails` caller whether the payment has been voided (BAM-1071). `VoidDetails.status` reuses `VoidPaymentResponse.VoidStatus`: `REQUESTED` while the acquirer has not yet confirmed the void (`PayResponse.status` stays `SUCCESS`), `VOIDED` once it has (`PayResponse.status` is then `CANCELLED`). `date_voided` is when the void was requested, or when Kody recorded the confirmation. Absent for a payment that was never voided. Declaration only until the server populates it. Wire-compatible and source-compatible: a new optional field that older clients ignore.
+
+### Changed
+- Comments only: `PaymentStatus.CANCELLED` also covers a payment voided after it succeeded, once the acquirer confirms; `VoidPaymentResponse.VoidStatus` documents that `Void` answers `REQUESTED` on success and that `PENDING` and `FAILED` are not returned at present.
+
 ## 2026-11-11
 
 ### Added
