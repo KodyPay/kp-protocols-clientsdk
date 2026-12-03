@@ -8,9 +8,17 @@ on:
   # Force a release, e.g. when a skip-release change must ship now.
   workflow_dispatch:
 
+permissions: {}
+
 jobs:
   release:
     runs-on: ubuntu-latest
+    # The App private key is an environment secret of `release`, which only
+    # deploys from main: no other job or branch can read it.
+    environment: release
+    permissions:
+      contents: read
+      pull-requests: read
     if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     steps:
       # Skip publishing when every PR merged since the last release has the
@@ -39,9 +47,20 @@ jobs:
           fi
           echo "publish=${publish}" >> "$GITHUB_OUTPUT"
 
+      # Short-lived token (1 h, revoked at job end) of the kody-release App,
+      # a bypass actor of the org ruleset tag-protection. Replaces the bot PAT.
+      - name: Create release App token
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: read
+
       - name: Release Drafter
         uses: release-drafter/release-drafter@09c613e259eb8d4e7c81c2cb00618eb5fc4575a7 # v5.25.0
         with:
           publish: ${{ steps.changes.outputs.publish }}
         env:
-          GITHUB_TOKEN: ${{ secrets.GH_RELEASE }}
+          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
