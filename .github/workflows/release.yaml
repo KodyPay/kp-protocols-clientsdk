@@ -70,7 +70,8 @@ jobs:
           GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
 
       # Each SDK repository builds and publishes its own package
-      # (`release` workflow, triggered by the proto-release event, which calls sdk-generate.yaml with the tag).
+      # (`release` workflow, triggered by the proto-release event with the tag:
+      # it generates its code with its own buf.gen.yaml from this repository at the tag).
       # A repository_dispatch needs contents:write on the target repository.
       - name: Create SDK repositories App token
         id: sdk-token
