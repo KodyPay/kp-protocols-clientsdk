@@ -15,8 +15,11 @@ gRPC protocols for client-sdk.
 3. To (re)release one SDK, run its `release` workflow by hand with the tag.
 
 ### Testing Release
-Publish a pre-release tag (e.g. `v1.0.0-alpha.1`), or run an SDK repository's
-`release` workflow by hand with one: the SDKs are published as pre-releases.
+Run an SDK repository's `release` workflow by hand with a pre-release tag
+(e.g. `v1.0.0-alpha.1`): that SDK is published as a pre-release. Only the
+releases Release Drafter publishes trigger the SDKs automatically.
+To recover a failed SDK release, re-run its failed jobs (publishing the same
+version twice is refused by most registries).
 
 ## Active SDK Repositories
 Below is the list of active SDK repositories for different languages, most are public:
