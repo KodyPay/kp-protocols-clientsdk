@@ -95,9 +95,9 @@ jobs:
           failed=0
           for repo in ${SDK_REPOSITORIES//,/ }; do
             if gh api "repos/KodyPay/${repo}/dispatches" -f event_type=proto-release -f "client_payload[tag]=${TAG}"; then
-              echo "- ${repo}: release ${TAG} triggered" | tee -a "$GITHUB_STEP_SUMMARY"
+              echo "- [${repo}](https://github.com/KodyPay/${repo}/actions/workflows/release.yaml): release ${TAG} triggered" | tee -a "$GITHUB_STEP_SUMMARY"
             else
-              echo "- ${repo}: dispatch FAILED (run its release workflow by hand with ${TAG})" | tee -a "$GITHUB_STEP_SUMMARY"
+              echo "- [${repo}](https://github.com/KodyPay/${repo}/actions/workflows/release.yaml): dispatch FAILED (run its release workflow by hand with ${TAG})" | tee -a "$GITHUB_STEP_SUMMARY"
               failed=1
             fi
           done
