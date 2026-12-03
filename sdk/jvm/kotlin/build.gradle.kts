@@ -1,5 +1,5 @@
-// com.kodypay.api.grpc:kody-clientsdk-kotlin on GitHub Packages (was
-// kody-clientsdk-kotlin with kp-gradle-plugins kodypay.protobuf 2.3.1).
+// com.kodypay.api.grpc:kody-clientsdk-kotlin, same build as kp-gradle-plugins
+// kodypay.protobuf 2.3.1. Built here as a check on every proto change.
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 
@@ -51,9 +51,11 @@ publishing {
     publications.register<MavenPublication>("gpr") {
         from(components["java"])
     }
+    // Run from kody-clientsdk-kotlin's workflow: GitHub's Maven registry is
+    // repository-scoped, so the package can only be published from its own
+    // repository (with that repository's GITHUB_TOKEN).
     repositories {
-        // Same package as before: published under kody-clientsdk-kotlin.
-        maven("https://maven.pkg.github.com/KodyPay/kody-clientsdk-kotlin") {
+        maven("https://maven.pkg.github.com/${System.getenv("GITHUB_REPOSITORY")}") {
             name = "GitHubPackages"
             credentials {
                 username = System.getenv("GITHUB_ACTOR")
