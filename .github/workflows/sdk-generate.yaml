@@ -1,0 +1,51 @@
+name: sdk-generate
+
+# POC: generate every client SDK from buf.gen.yaml in one job. Nothing is
+# published: the generated code is only uploaded as a workflow artifact.
+on:
+  pull_request:
+    paths:
+      - 'src/main/proto/**'
+      - 'buf.yaml'
+      - 'buf.gen.yaml'
+      - '.github/workflows/sdk-generate.yaml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Install buf
+        run: npm install --global @bufbuild/buf@1.75.0
+
+      - name: Build module
+        run: buf build
+
+      # Remote plugins run on the BSR. Without a token the BSR rate-limits
+      # code generation per IP (10 runs/hour), shared with every other
+      # GitHub-hosted runner on that IP: BUF_TOKEN comes from a free BSR account.
+      - name: Generate all SDKs
+        env:
+          BUF_TOKEN: ${{ secrets.BUF_TOKEN }}
+        run: buf generate
+
+      - name: Summary
+        run: |
+          {
+            echo "| SDK | Files |"
+            echo "|---|---|"
+            for lang in gen/*/; do
+              echo "| $(basename "$lang") | $(find "$lang" -type f | wc -l) |"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: sdk-generated
+          path: gen/
+          retention-days: 7

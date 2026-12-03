@@ -1,0 +1,41 @@
+# One generation config for every client SDK (POC, nothing is published).
+# Remote plugins run on the BSR, so CI needs no protoc / gRPC toolchain.
+# Versions pinned to what each SDK repository builds with today, to keep the
+# generated code identical; bump them here, once, for all SDKs.
+#   buf generate            -> gen/<language>/
+# Unauthenticated remote generation is rate limited (10 runs/hour per IP):
+# CI logs in with a free BSR account token (BUF_TOKEN).
+version: v2
+clean: true
+plugins:
+  # Java: kody-clientsdk-java (protobuf 4.27.3, grpc-java 1.66.0)
+  - remote: buf.build/protocolbuffers/java:v27.3
+    out: gen/java
+  - remote: buf.build/grpc/java:v1.66.0
+    out: gen/java
+
+  # Python: kody-clientsdk-python (grpcio-tools 1.66.1 = protobuf 27.2)
+  - remote: buf.build/protocolbuffers/python:v27.2
+    out: gen/python
+  - remote: buf.build/grpc/python:v1.66.1
+    out: gen/python
+
+  # .NET: kody-clientsdk-dotnet (Grpc.Tools 2.60.0 = protoc 25.0, client stubs only)
+  - remote: buf.build/protocolbuffers/csharp:v25.0
+    out: gen/csharp
+  - remote: buf.build/grpc/csharp:v1.60.0
+    out: gen/csharp
+    opt: no_server
+
+  # PHP: kody-clientsdk-php (protoc 27.1, grpc_php_plugin 1.64.2)
+  - remote: buf.build/protocolbuffers/php:v27.1
+    out: gen/php
+  - remote: buf.build/grpc/php:v1.64.2
+    out: gen/php
+
+  # JS/TS: kody-clientsdk-js only ships the .proto files today (never
+  # published). protobuf-es generates typed messages and service descriptors,
+  # usable with @connectrpc/connect (gRPC, gRPC-Web, Connect).
+  - remote: buf.build/bufbuild/es:v2.17.0
+    out: gen/es
+    opt: target=js+dts
