@@ -20,13 +20,8 @@ plugins:
   - remote: buf.build/grpc/python:v1.66.1
     out: gen/python
 
-  # Python 3.6 variant (versions/3_6, protobuf 3.19 runtime): its build installs
-  # an unpinned grpcio-tools on Python 3.6, which resolves to 1.48.2 (protoc 3.19.5),
-  # the last release for 3.6. Its code is the old-style _pb2 the 3.19 runtime needs.
-  - remote: buf.build/protocolbuffers/python:v3.19.5
-    out: gen/python36
-  - remote: buf.build/grpc/python:v1.48.2
-    out: gen/python36
+  # The Python 3.6 variant is in buf.gen.python36.yaml: the BSR has no
+  # plugin as old as its generator (protoc 3.19.5, grpc 1.48.2).
 
   # .NET: kody-clientsdk-dotnet (Grpc.Tools 2.60.0 = protoc 25.0, client stubs only)
   - remote: buf.build/protocolbuffers/csharp:v25.0
