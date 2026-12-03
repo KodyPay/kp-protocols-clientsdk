@@ -21,18 +21,22 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-      - name: Install buf
-        run: npm install --global @bufbuild/buf@1.75.0
+      # Installs buf and logs in to the BSR with BUF_TOKEN (a free BSR account):
+      # without a token the BSR rate-limits remote generation per IP (10 runs/hour),
+      # shared with every other GitHub-hosted runner on that IP.
+      # setup_only: lint (~300 STANDARD findings, see buf.yaml) and breaking
+      # (needs buf.yaml on the base branch) are left for after this POC.
+      - uses: bufbuild/buf-action@37ac33d8960807670a6e9719080e885197b09cc6 # v1.7.0
+        with:
+          version: 1.75.0
+          token: ${{ secrets.BUF_TOKEN }}
+          setup_only: true
 
       - name: Build module
         run: buf build
 
-      # Remote plugins run on the BSR. Without a token the BSR rate-limits
-      # code generation per IP (10 runs/hour), shared with every other
-      # GitHub-hosted runner on that IP: BUF_TOKEN comes from a free BSR account.
+      # Remote plugins run on the BSR.
       - name: Generate all SDKs
-        env:
-          BUF_TOKEN: ${{ secrets.BUF_TOKEN }}
         run: buf generate
 
       # Python 3.6 variant: local plugins (too old for the BSR).
