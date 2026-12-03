@@ -9,35 +9,32 @@ template: |
   $CHANGES
 
 categories:
+  # Changelog sections; every change, including uncategorized ones, is a patch.
   - title: '🧠 Breaking changes'
-    label: 'type: breaking'
+    when:
+      label: 'type: breaking'
   - title: '🚀 Features'
-    label: 'type: feature'
+    when:
+      label: 'type: feature'
   - title: '🐛 Bug Fixes'
-    label: 'type: bug'
+    when:
+      label: 'type: bug'
   - title: '🧰 Maintenance'
-    label: 'type: chore'
+    when:
+      label: 'type: chore'
   - title: '📖 Documentation'
-    label: 'type: docs'
+    when:
+      label: 'type: docs'
   - title: 'Other changes'
   - title: '⬆️ Dependency Updates'
-    label: 'type: dependencies'
     collapse-after: 3
-
-version-resolver:
-  patch:
-    labels:
-      - 'type: breaking'
-      - 'type: feature'
-      - 'type: bug'
-      - 'type: chore'
-      - 'type: docs'
-      - 'type: dependencies'
-      - 'type: security'
-  default: patch
-
-exclude-labels:
-  - 'skip-changelog'
+    when:
+      label: 'type: dependencies'
+  - type: 'pre-exclude'
+    when:
+      label: 'skip-changelog'
+  - type: 'version-resolver'
+    semver-increment: 'patch'
 
 autolabeler:
   - label: 'type: breaking'
