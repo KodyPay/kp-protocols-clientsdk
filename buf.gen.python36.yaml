@@ -6,6 +6,7 @@
 #   pip install grpcio-tools==1.48.2 protobuf==3.19.6 'setuptools<70'
 #   buf generate --template buf.gen.python36.yaml
 version: v2
+clean: true
 plugins:
   - protoc_builtin: python
     protoc_path: [python3, -m, grpc_tools.protoc]

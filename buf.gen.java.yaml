@@ -1,0 +1,14 @@
+# Java: kody-clientsdk-java (protobuf 4.27.3, grpc-java 1.66.0).
+# Remote plugins run on the BSR (CI logs in with BUF_TOKEN: unauthenticated
+# remote generation is limited to 10 runs/hour per IP). Versions pinned to what
+# the SDK built with before Buf, to keep the generated code identical.
+#   buf generate --template buf.gen.java.yaml   -> gen/java/
+# Run by sdk-generate.yaml with language: java (one template per SDK repository,
+# so each one generates only its own language).
+version: v2
+clean: true
+plugins:
+  - remote: buf.build/protocolbuffers/java:v27.3
+    out: gen/java
+  - remote: buf.build/grpc/java:v1.66.0
+    out: gen/java

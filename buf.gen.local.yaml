@@ -1,9 +1,9 @@
-# Same generation as buf.gen.yaml with local plugins, for offline runs or if
+# Same generation as the buf.gen.<language>.yaml templates, with local plugins, for offline runs or if
 # the BSR is unreachable. Expects on PATH: protoc (27.x), protoc-gen-grpc-java,
 # protoc-gen-grpc-kotlin, grpc_csharp_plugin, grpc_php_plugin, and grpcio-tools in the
 # python3 env (used by scripts/protoc-gen-grpc_python).
 # A single protoc means the C# output follows its version (Grpc.Tools 2.60.0
-# bundles protoc 25.0), unlike buf.gen.yaml which pins each plugin.
+# bundles protoc 25.0), unlike the remote templates, which pin each plugin.
 #   buf generate --template buf.gen.local.yaml
 version: v2
 clean: true
@@ -29,9 +29,9 @@ plugins:
     out: gen/python
 
   - protoc_builtin: csharp
-    out: gen/csharp
+    out: gen/dotnet
   - local: grpc_csharp_plugin
-    out: gen/csharp
+    out: gen/dotnet
     opt: no_server
 
   - protoc_builtin: php

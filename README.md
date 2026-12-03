@@ -9,13 +9,14 @@ gRPC protocols for client-sdk.
    `skip-release` label.
 2. `release.yaml` then sends a `proto-release` event with the tag to every SDK
    repository. Each one runs its own `release` workflow: it calls
-   [`sdk-generate.yaml`](.github/workflows/sdk-generate.yaml) from here, which
-   generates the code with [Buf](https://buf.build) (`buf.gen.yaml`,
-   `buf.gen.python36.yaml`) at that tag, then builds, publishes its package and
-   creates its own release.
+   [`sdk-generate.yaml`](.github/workflows/sdk-generate.yaml) from here with its
+   language, which generates only that language with [Buf](https://buf.build)
+   (`buf.gen.<language>.yaml`) at that tag, then builds, publishes its package
+   and creates its own release.
 3. To (re)release one SDK, run its `release` workflow by hand with the tag.
 
-Generate locally: `buf generate` (writes `gen/<language>/`).
+Generate locally: `buf generate --template buf.gen.<language>.yaml` (writes
+`gen/<language>/`; `language`: java, kotlin, python, python36, dotnet, php).
 
 ### Testing Release
 Publish a pre-release tag (e.g. `v1.0.0-alpha.1`), or run an SDK repository's

@@ -1,0 +1,16 @@
+# Python 3.12+: kody-clientsdk-python (grpcio-tools 1.66.1 = protobuf 27.2).
+# The Python 3.6 variant is buf.gen.python36.yaml (local plugins, too old for
+# the BSR); sdk-generate.yaml runs both for language: python.
+# Remote plugins run on the BSR (CI logs in with BUF_TOKEN: unauthenticated
+# remote generation is limited to 10 runs/hour per IP). Versions pinned to what
+# the SDK built with before Buf, to keep the generated code identical.
+#   buf generate --template buf.gen.python.yaml   -> gen/python/
+# Run by sdk-generate.yaml with language: python (one template per SDK repository,
+# so each one generates only its own language).
+version: v2
+clean: true
+plugins:
+  - remote: buf.build/protocolbuffers/python:v27.2
+    out: gen/python
+  - remote: buf.build/grpc/python:v1.66.1
+    out: gen/python

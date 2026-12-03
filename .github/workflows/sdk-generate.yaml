@@ -1,13 +1,13 @@
 name: sdk-generate
 
-# Generates every client SDK from buf.gen.yaml (+ buf.gen.python36.yaml) and
-# uploads gen/ as the `sdk-generated` artifact. Nothing is published here.
+# Generates client SDK code with Buf (buf.gen.<language>.yaml) and uploads gen/
+# as the `sdk-generated` artifact. Nothing is published here.
 #
-# - On pull requests touching the protos or the Buf config: checks that
-#   everything still generates.
-# - Called by each SDK repository's release workflow (workflow_call), with the
-#   kp-protocols-clientsdk tag to generate: each SDK repository then builds and
-#   publishes its own package from the artifact.
+# - Called by each SDK repository's release workflow (workflow_call) with its
+#   language and the kp-protocols-clientsdk tag: only that language is
+#   generated, then the SDK repository builds and publishes its own package.
+# - On pull requests touching the protos or the Buf config (no language):
+#   checks that every language still generates.
 on:
   pull_request:
     paths:
@@ -19,6 +19,10 @@ on:
   workflow_dispatch:
   workflow_call:
     inputs:
+      language:
+        description: 'SDK to generate: java, kotlin, python (3.12+ and 3.6), dotnet, php or js (.proto files only)'
+        type: string
+        required: true
       ref:
         description: 'kp-protocols-clientsdk tag (or branch) to generate; default: main'
         type: string
@@ -56,18 +60,48 @@ jobs:
       - name: Build module
         run: buf build
 
+      # Empty on pull requests and manual runs: every language.
+      - name: Select templates
+        id: templates
+        env:
+          LANGUAGE: ${{ inputs.language }}
+        run: |
+          case "${LANGUAGE}" in
+            '') templates="java kotlin python dotnet php"; py36=true ;;
+            python) templates=python; py36=true ;;
+            java|kotlin|dotnet|php) templates="${LANGUAGE}"; py36=false ;;
+            js) templates=""; py36=false ;;
+            *) echo "::error::Unknown language '${LANGUAGE}'"; exit 1 ;;
+          esac
+          echo "templates=${templates}" >> "$GITHUB_OUTPUT"
+          echo "py36=${py36}" >> "$GITHUB_OUTPUT"
+
       # Remote plugins run on the BSR.
-      - name: Generate all SDKs
-        run: buf generate
+      - name: Generate
+        if: ${{ steps.templates.outputs.templates != '' }}
+        env:
+          TEMPLATES: ${{ steps.templates.outputs.templates }}
+        run: |
+          for t in ${TEMPLATES}; do
+            buf generate --template "buf.gen.${t}.yaml"
+          done
 
       # Python 3.6 variant: local plugins (too old for the BSR).
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        if: ${{ steps.templates.outputs.py36 == 'true' }}
         with:
           python-version: '3.10'
       - name: Generate the Python 3.6 SDK
+        if: ${{ steps.templates.outputs.py36 == 'true' }}
         run: |
           python -m pip install grpcio-tools==1.48.2 protobuf==3.19.6 'setuptools<70'
           buf generate --template buf.gen.python36.yaml
+
+      # The .proto files (gen/proto): the JS package, and the Java and Kotlin jars.
+      - name: Copy the proto files
+        run: |
+          mkdir -p gen/proto
+          cp -R src/main/proto/. gen/proto/
 
       - name: Summary
         run: |
@@ -80,12 +114,6 @@ jobs:
               echo "| $(basename "$lang") | $(find "$lang" -type f | wc -l) |"
             done
           } >> "$GITHUB_STEP_SUMMARY"
-
-      # Also ships the .proto files (gen/proto) for the JS package.
-      - name: Copy the proto files
-        run: |
-          mkdir -p gen/proto
-          cp -R src/main/proto/. gen/proto/
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

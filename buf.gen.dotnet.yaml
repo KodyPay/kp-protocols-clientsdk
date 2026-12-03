@@ -1,0 +1,15 @@
+# .NET: kody-clientsdk-dotnet (Grpc.Tools 2.60.0 = protoc 25.0, client stubs only).
+# Remote plugins run on the BSR (CI logs in with BUF_TOKEN: unauthenticated
+# remote generation is limited to 10 runs/hour per IP). Versions pinned to what
+# the SDK built with before Buf, to keep the generated code identical.
+#   buf generate --template buf.gen.dotnet.yaml   -> gen/dotnet/
+# Run by sdk-generate.yaml with language: dotnet (one template per SDK repository,
+# so each one generates only its own language).
+version: v2
+clean: true
+plugins:
+  - remote: buf.build/protocolbuffers/csharp:v25.0
+    out: gen/dotnet
+  - remote: buf.build/grpc/csharp:v1.60.0
+    out: gen/dotnet
+    opt: no_server
