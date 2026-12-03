@@ -1,6 +1,6 @@
 # Same generation as buf.gen.yaml with local plugins, for offline runs or if
 # the BSR is unreachable. Expects on PATH: protoc (27.x), protoc-gen-grpc-java,
-# protoc-gen-grpc-kotlin, grpc_csharp_plugin, grpc_php_plugin, protoc-gen-es, and grpcio-tools in the
+# protoc-gen-grpc-kotlin, grpc_csharp_plugin, grpc_php_plugin, and grpcio-tools in the
 # python3 env (used by scripts/protoc-gen-grpc_python).
 # A single protoc means the C# output follows its version (Grpc.Tools 2.60.0
 # bundles protoc 25.0), unlike buf.gen.yaml which pins each plugin.
@@ -39,6 +39,3 @@ plugins:
   - local: grpc_php_plugin
     out: gen/php
 
-  - local: protoc-gen-es
-    out: gen/es
-    opt: target=js+dts

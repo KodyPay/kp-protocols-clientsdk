@@ -48,9 +48,6 @@ plugins:
   - remote: buf.build/grpc/php:v1.64.2
     out: gen/php
 
-  # JS/TS: kody-clientsdk-js only ships the .proto files today (never
-  # published). protobuf-es generates typed messages and service descriptors,
-  # usable with @connectrpc/connect (gRPC, gRPC-Web, Connect).
-  - remote: buf.build/bufbuild/es:v2.17.0
-    out: gen/es
-    opt: target=js+dts
+  # JS/TS: nothing to generate. @kodypay/kody-clientsdk-js ships the .proto
+  # files (src/main/proto/**) and kp-frontend-apps generates its own code from
+  # them (protoc-gen-ng + protobuf-ts, alongside its other proto packages).
