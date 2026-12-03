@@ -6,6 +6,5 @@
 build/
 .gradle/
 
-
-# Local buf generate output
+# buf generate output
 gen/
