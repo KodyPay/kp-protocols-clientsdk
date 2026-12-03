@@ -30,6 +30,9 @@ plugins:
   - local: grpc_php_plugin
     out: gen/php
 
+  # Python 3.6 variant (gen/python36) needs grpcio-tools 1.48.2 in its own env:
+  # only buf.gen.yaml generates it.
+
   - local: protoc-gen-es
     out: gen/es
     opt: target=js+dts
