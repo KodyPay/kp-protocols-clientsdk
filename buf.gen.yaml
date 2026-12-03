@@ -14,6 +14,18 @@ plugins:
   - remote: buf.build/grpc/java:v1.66.0
     out: gen/java
 
+  # Kotlin: kody-clientsdk-kotlin (kp-gradle-plugins kodypay.protobuf 2.3.1:
+  # protobuf 4.26.0, grpc-java 1.62.2, grpc-kotlin 1.4.1). Its jar ships its own
+  # Java classes next to the Kotlin DSL and coroutine stubs.
+  - remote: buf.build/protocolbuffers/java:v26.0
+    out: gen/kotlin/java
+  - remote: buf.build/protocolbuffers/kotlin:v26.0
+    out: gen/kotlin/kotlin
+  - remote: buf.build/grpc/java:v1.62.2
+    out: gen/kotlin/grpc
+  - remote: buf.build/grpc/kotlin:v1.4.1
+    out: gen/kotlin/grpckt
+
   # Python: kody-clientsdk-python (grpcio-tools 1.66.1 = protobuf 27.2)
   - remote: buf.build/protocolbuffers/python:v27.2
     out: gen/python
