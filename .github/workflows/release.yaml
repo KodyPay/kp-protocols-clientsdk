@@ -63,11 +63,12 @@ jobs:
 
       - name: Release Drafter
         id: drafter
-        uses: release-drafter/release-drafter@09c613e259eb8d4e7c81c2cb00618eb5fc4575a7 # v5.25.0
+        uses: release-drafter/release-drafter@d1a19e60e81a7e650d00a7de9277f87e439117ea # v7.11.0
         with:
           publish: ${{ steps.changes.outputs.publish }}
-        env:
-          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
+          # v6+ reads the token from this input only (default: GITHUB_TOKEN,
+          # which tag-protection would block).
+          token: ${{ steps.app-token.outputs.token }}
 
       # Each SDK repository builds and publishes its own package
       # (`release` workflow, triggered by the proto-release event with the tag:
