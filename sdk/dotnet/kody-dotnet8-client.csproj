@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <!-- kody-dotnet8-client on NuGet (was kody-clientsdk-dotnet). Compiles the
+         C# code `buf generate` writes to ../../gen/csharp:
+           dotnet pack -c Release -p:PackageVersion=1.2.3 -->
+    <PropertyGroup>
+        <TargetFramework>net8.0</TargetFramework>
+        <PackageId>kody-dotnet8-client</PackageId>
+        <AssemblyName>kody-dotnet8-client</AssemblyName>
+        <RootNamespace>kody-dotnet8-client</RootNamespace>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+        <Company>KodyPay</Company>
+        <PackageDescription>Kody .NET8 gRPC Client</PackageDescription>
+        <RepositoryUrl>https://github.com/KodyPay/kp-protocols-clientsdk</RepositoryUrl>
+        <PackageLicenseExpression>MIT</PackageLicenseExpression>
+        <!-- Generated code: no warnings to act on. -->
+        <NoWarn>$(NoWarn);CS1591;CS8981</NoWarn>
+        <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <Compile Include="../../gen/csharp/**/*.cs" />
+        <None Include="README.md" Pack="true" PackagePath="\" />
+    </ItemGroup>
+
+    <!-- Runtime versions matching the generators pinned in buf.gen.yaml
+         (Grpc.Tools 2.60.0 = protoc 25.0). -->
+    <ItemGroup>
+        <PackageReference Include="Google.Protobuf" Version="3.25.1" />
+        <PackageReference Include="Grpc.Net.Client" Version="2.60.0" />
+    </ItemGroup>
+</Project>

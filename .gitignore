@@ -8,3 +8,15 @@ build/
 
 # buf generate output
 gen/
+
+# SDK packaging outputs (sdk/)
+sdk/jvm/.gradle/
+sdk/jvm/.kotlin/
+sdk/jvm/*/build/
+sdk/dotnet/bin/
+sdk/dotnet/obj/
+sdk/python/*/kody_clientsdk_python/
+sdk/python/*/build/
+sdk/python/*/dist/
+sdk/python/*/*.egg-info/
+sdk/js/src/
