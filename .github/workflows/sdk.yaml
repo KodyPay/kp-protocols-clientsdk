@@ -51,7 +51,8 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
         run: |
           if [ "$EVENT" = pull_request ]; then
-            version="0.0.0-pr${PR}"; ref="${GITHUB_SHA}"; publish=false
+            # Valid semver and PEP 440 (0.0.0.devN) alike.
+            version="0.0.0-dev.${PR}"; ref="${GITHUB_SHA}"; publish=false
           else
             if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
               echo "::error::Not a release tag: $TAG"; exit 1
