@@ -10,6 +10,9 @@ on:
 
 permissions: {}
 
+env:
+  SDK_REPOSITORIES: kody-clientsdk-java,kody-clientsdk-kotlin,kody-clientsdk-dotnet,kody-clientsdk-python,kody-clientsdk-php,kody-clientsdk-js
+
 jobs:
   release:
     runs-on: ubuntu-latest
@@ -59,8 +62,43 @@ jobs:
           permission-pull-requests: read
 
       - name: Release Drafter
-        uses: release-drafter/release-drafter@09c613e259eb8d4e7c81c2cb00618eb5fc4575a7 # v5.25.0
+        id: drafter
+        uses: release-drafter/release-drafter@d1a19e60e81a7e650d00a7de9277f87e439117ea # v7.11.0
         with:
           publish: ${{ steps.changes.outputs.publish }}
+          # v6+ reads the token from this input only (default: GITHUB_TOKEN,
+          # which tag-protection would block).
+          token: ${{ steps.app-token.outputs.token }}
+
+      # Each SDK repository builds and publishes its own package
+      # (`release` workflow, triggered by the proto-release event with the tag:
+      # it generates its code with its own buf.gen.yaml from this repository at the tag).
+      # A repository_dispatch needs contents:write on the target repository.
+      - name: Create SDK repositories App token
+        id: sdk-token
+        if: ${{ steps.changes.outputs.publish == 'true' }}
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          owner: KodyPay
+          repositories: ${{ env.SDK_REPOSITORIES }}
+          permission-contents: write
+
+      - name: Trigger the SDK releases
+        if: ${{ steps.changes.outputs.publish == 'true' }}
         env:
-          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
+          GH_TOKEN: ${{ steps.sdk-token.outputs.token }}
+          TAG: ${{ steps.drafter.outputs.tag_name }}
+        run: |
+          [[ "${TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || { echo "Unexpected tag '${TAG}'"; exit 1; }
+          failed=0
+          for repo in ${SDK_REPOSITORIES//,/ }; do
+            if gh api "repos/KodyPay/${repo}/dispatches" -f event_type=proto-release -f "client_payload[tag]=${TAG}"; then
+              echo "- ${repo}: release ${TAG} triggered" | tee -a "$GITHUB_STEP_SUMMARY"
+            else
+              echo "- ${repo}: dispatch FAILED (run its release workflow by hand with ${TAG})" | tee -a "$GITHUB_STEP_SUMMARY"
+              failed=1
+            fi
+          done
+          exit "${failed}"

@@ -3,8 +3,6 @@
 .project
 # JDT-specific (Eclipse Java Development Tools)
 .classpath
-build/
-.gradle/
 
 # buf generate output
 gen/

@@ -1,4 +1,4 @@
-# Buf module: the .proto sources stay where Gradle expects them.
+# Buf module: the .proto sources under src/main/proto.
 # `buf lint` is not enforced yet: the STANDARD rules report ~300 findings
 # (enum value prefixes, shared request/response types) and fixing them would
 # break the published SDKs.

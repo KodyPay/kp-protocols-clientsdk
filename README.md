@@ -4,17 +4,22 @@ gRPC protocols for client-sdk.
 
 ## Release Process
 
-### New Version Release
-1. Create a Pull Request (PR) to the `main` branch for review.
-2. Once the PR is approved and merged, manually tag the version based on the changes made and current version of the previous head of main branch:
-    - **Patch**: For bug fixes or small changes.
-    - **Minor**: For backward-compatible feature additions.
-    - **Major**: For breaking changes.
-3. Use the tag to run the release action from the respective SDK repositories to release SDKs in different languages.
+1. Merge a Pull Request to `main`. Release Drafter (`release.yaml`) publishes the
+   next release (`vX.Y.Z`), unless every PR since the last one has the
+   `skip-release` label.
+2. `release.yaml` then sends a `proto-release` event with the tag to every SDK
+   repository. Each one runs its own `release` workflow: it generates its code
+   with [Buf](https://buf.build) from this repository at that tag (its own
+   `buf.gen.yaml`, the single place for its generator and runtime versions),
+   then builds, publishes its package and creates its own release.
+3. To (re)release one SDK, run its `release` workflow by hand with the tag.
 
 ### Testing Release
-1. Tag the version in your development branch, appending -alpha or -beta to the end of the version based on the nature of the changes (e.g., 1.0.0-alpha for early testing or 1.0.0-beta for more stable pre-release testing).
-2. Use the tag to run the release action from the respective SDK repositories to release SDKs in different languages.
+Run an SDK repository's `release` workflow by hand with a pre-release tag
+(e.g. `v1.0.0-alpha.1`): that SDK is published as a pre-release. Only the
+releases Release Drafter publishes trigger the SDKs automatically.
+To recover a failed SDK release, re-run its failed jobs (publishing the same
+version twice is refused by most registries).
 
 ## Active SDK Repositories
 Below is the list of active SDK repositories for different languages, most are public:
@@ -23,6 +28,7 @@ Below is the list of active SDK repositories for different languages, most are p
 - **Dotnet**: [kp-clientsdk-dotnet](https://github.com/KodyPay/kody-clientsdk-dotnet)
 - **Python**: [kody-clientsdk-python](https://github.com/KodyPay/kody-clientsdk-python)
 - **Kotlin**: [kp-clientsdk-kotlin](https://github.com/KodyPay/kody-clientsdk-kotlin)
+- **JS** (`.proto` files): [kody-clientsdk-js](https://github.com/KodyPay/kody-clientsdk-js)
 
 
 **Note**: The SDK from [kody-clientsdk-java6](http://github.com/KodyPay/kody-clientsdk-java6) does not follow the same approach. It is fully manual and requires code changes to use the latest protocol.

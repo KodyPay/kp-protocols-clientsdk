@@ -1,20 +1,28 @@
 name: build
 
+# Checks that the protos build with Buf. Code generation and its versions live
+# in each SDK repository (buf.gen.yaml there), which generates from this
+# repository at the release tag. A successful run on main triggers `release`.
 on:
   push:
     branches:
       - '**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: Set up JDK 21
-        uses: actions/setup-java@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          java-version: '21'
-          distribution: 'temurin'
-      - name: build
-        run: |
-          ./gradlew build
+          persist-credentials: false
+      # setup_only: lint (~300 STANDARD findings, see buf.yaml) and breaking
+      # are not enforced yet.
+      - uses: bufbuild/buf-action@37ac33d8960807670a6e9719080e885197b09cc6 # v1.7.0
+        with:
+          version: 1.75.0
+          setup_only: true
+      - run: buf build
