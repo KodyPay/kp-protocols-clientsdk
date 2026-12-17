@@ -27,6 +27,9 @@ service KodyEcomPaymentsService {
   rpc GetCardTokens(GetCardTokensRequest) returns (GetCardTokensResponse);
   rpc PayWithCardToken(PayWithCardTokenRequest) returns (PaymentDetailsResponse);
   rpc GetTokenPaymentDetails(PaymentDetailsRequest) returns (PaymentDetailsResponse);
+  // Cancels a payment started with InitiatePayment that has not been paid yet, so its payment URL
+  // no longer accepts payment. Refused while the payer is completing a payment (IN_PROGRESS).
+  rpc CancelPayment(CancelPaymentRequest) returns (CancelPaymentResponse);
 }
 
 // Payment Initiation Request
@@ -105,6 +108,44 @@ message PaymentDetailsRequest {
   oneof payment_identifier {
     string payment_id = 2; // The unique identifier created by Kody
     string payment_reference = 3; // Your unique payment reference that was set during the initiation
+  }
+}
+
+message CancelPaymentRequest {
+  string store_id = 1; // Your Kody store id
+  oneof payment_identifier {
+    string payment_id = 2; // The unique identifier created by Kody
+    string payment_reference = 3; // Your unique payment reference that was set during the initiation
+  }
+}
+
+message CancelPaymentResponse {
+  oneof result {
+    Response response = 1;
+    Error error = 2;
+  }
+
+  message Response {
+    Status status = 1;
+
+    enum Status {
+      STATUS_UNSPECIFIED = 0; // Never sent
+      CANCELLED = 1;     // The payment was unpaid and is now cancelled; PaymentDetails reports CANCELLED
+      ALREADY_PAID = 2;  // Nothing was cancelled: the payment has succeeded
+      ALREADY_FINAL = 3; // Nothing was cancelled: the payment had already expired or been cancelled
+      IN_PROGRESS = 4;   // Nothing was cancelled: the payer is completing a payment right now; try again shortly
+    }
+  }
+
+  message Error {
+    Type type = 1;
+    string message = 2;
+
+    enum Type {
+      UNKNOWN = 0;
+      NOT_FOUND = 1;       // No payment with this identifier for this store
+      INVALID_REQUEST = 2;
+    }
   }
 }
 

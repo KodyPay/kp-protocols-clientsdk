@@ -2,6 +2,11 @@
 
 All notable changes to this repository will be documented in this file.
 
+## 2026-12-17
+
+### Added
+- `ecom/v1/ecom.proto`: `KodyEcomPaymentsService.CancelPayment` cancels a payment started with `InitiatePayment` that has not been paid yet, so its payment URL stops accepting payment. Identified by `payment_id` or `payment_reference`, like `PaymentDetails`. The answer says what happened: `CANCELLED`, or nothing was done because the payment is `ALREADY_PAID`, `ALREADY_FINAL` (expired or already cancelled) or `IN_PROGRESS` (the payer is completing a payment right now; try again shortly). After a cancel, `PaymentDetails` reports `PaymentStatus.CANCELLED`. An unknown payment for the store is the `NOT_FOUND` error. Used first by Oracle OPERA's Cancel PayByLink (BAM-1094). Declaration only until the server implements it. Wire-compatible and source-compatible: a new rpc and new messages.
+
 ## 2026-12-01
 
 ### Added
