@@ -2,6 +2,11 @@
 
 All notable changes to this repository will be documented in this file.
 
+## 2026-12-28
+
+### Deprecated
+- `ecom/v1/ecom.proto`: `PaymentInitiationRequest.is_pay_by_bank_accepted` (field 15) and `accepts_only` (field 16). Neither has ever been applied to online payments: the server ignores the values and the payment page offers the store's enabled methods. Wire-compatible and source-compatible. The terminal `PayRequest.accepts_only` is unaffected.
+
 ## 2026-12-17
 
 ### Added
