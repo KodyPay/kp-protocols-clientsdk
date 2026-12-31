@@ -2,6 +2,11 @@
 
 All notable changes to this repository will be documented in this file.
 
+## 2026-12-31
+
+### Deprecated
+- `ecom/v1/ecom.proto`: `PayWithCardTokenRequest.payer_statement` (field 9). It has never been applied to token payments: the server ignores the value and the store's statement text is used. Wire-compatible and source-compatible. `payer_statement` on `PaymentInitiationRequest` and `CreateTokenRequest` is unaffected.
+
 ## 2026-12-28
 
 ### Deprecated
